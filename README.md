@@ -6,7 +6,7 @@
   [![AI](https://img.shields.io/badge/AI-Semantic_Kernel-0078D4.svg)](https://github.com/microsoft/semantic-kernel)
 </div>
 
-> Fork of the team's upstream repo [Shady-Mo/PharmaLink](https://github.com/Shady-Mo/PharmaLink). Ziad Hany was the backend lead and the top contributor, with 222 commits on the backend.
+> Fork of the team's upstream repo [Shady-Mo/PharmaLink](https://github.com/Shady-Mo/PharmaLink). Ziad Hany led the project across the backend and the [frontend](https://github.com/Omar-Nabil2/PharmaLink-Front-End) and was the top contributor on both: 222 commits on this backend repo and 260 on the frontend, 482 in total.
 
 
 <br/>
