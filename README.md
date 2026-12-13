@@ -6,6 +6,9 @@
   [![AI](https://img.shields.io/badge/AI-Semantic_Kernel-0078D4.svg)](https://github.com/microsoft/semantic-kernel)
 </div>
 
+> Fork of the team's upstream repo [Shady-Mo/PharmaLink](https://github.com/Shady-Mo/PharmaLink). Ziad Hany was the backend lead and the top contributor, with 222 commits on the backend.
+
+
 <br/>
 
 > **PharmaLink** is an expansive, enterprise-grade digital healthcare ecosystem powered by Generative AI. It bridges the gap between patients, pharmacies, delivery fleets, review teams, and B2B suppliers through advanced logistics and semantic intelligence.
