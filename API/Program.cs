@@ -81,6 +81,9 @@ app.MapControllers();
 
 app.MapHealthChecks("/health");
 
+// Swagger lives at /swagger; the bare domain keeps pointing people there.
+app.MapGet("/", () => Results.Redirect("/swagger/index.html"));
+
 app.MapHub<InventoryHub>("/inventory-hub");
 app.MapHub<DeliveryHub>("/hubs/delivery");
 app.MapHub<MedicineReminderHub>("/hubs/reminders");

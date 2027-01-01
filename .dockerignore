@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/publish/
+.git
+.gitignore
+.github/
+.vs/
+.vscode/
+.idea/
+Tests/
+**/appsettings.Development.json
+app_offline.htm
+*.md
+!README.md

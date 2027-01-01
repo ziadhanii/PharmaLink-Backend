@@ -165,3 +165,14 @@ dotnet ef database update
 dotnet run
 ```
 The API will be available on `http://localhost:5000` or `https://localhost:5001`.
+
+### 6. Run it with Docker
+The API, SQL Server, Redis and Qdrant come up together, with nothing installed but Docker:
+
+```bash
+cp .env.example .env      # then set MSSQL_SA_PASSWORD and JWT_SIGNING_KEY
+docker compose up --build
+```
+
+The API is on <http://localhost:8080> and Swagger is on <http://localhost:8080/swagger>. SQL Server keeps its data in the `mssql-data` volume, so a restart does not lose the schema. The image itself is built from the `Dockerfile` in the repository root; the `Docker image` workflow builds it on every push so a broken image is caught before it reaches the server. AI providers, WhatsApp and e-mail stay empty in this setup, so those endpoints answer with their usual errors until real keys are supplied.
+

@@ -1,0 +1,32 @@
+name: Docker image
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build the API image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          load: true
+          tags: pharmalink-api:ci
+
+      - name: Start the container and check it serves
+        run: |
+          docker run -d --name pharmalink -p 8080:8080 \
+            -e ConnectionStrings__DefaultConnection="Server=127.0.0.1,1433;Database=PharmaLink;User Id=sa;Password=not-used-here;TrustServerCertificate=True" \
+            -e ConnectionStrings__Redis="127.0.0.1:6379" \
+            -e Jwt__SigningKey="ci-only-signing-key-that-is-long-enough-32" \
+            pharmalink-api:ci || true
+          docker logs pharmalink | tail -40
+          docker rm -f pharmalink

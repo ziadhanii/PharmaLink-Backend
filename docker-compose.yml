@@ -1,0 +1,57 @@
+# Run the whole API locally: SQL Server, Redis and Qdrant come up with it.
+#   cp .env.example .env   # then set MSSQL_SA_PASSWORD and Jwt__SigningKey
+#   docker compose up --build
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-PharmaLink!2026}
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+      qdrant:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=PharmaLink;User Id=sa;Password=${MSSQL_SA_PASSWORD:-PharmaLink!2026};TrustServerCertificate=True;MultipleActiveResultSets=true"
+      ConnectionStrings__Redis: "redis:6379"
+      Qdrant__Host: qdrant
+      Qdrant__Port: "6334"
+      Qdrant__UseTls: "false"
+      Jwt__SigningKey: ${JWT_SIGNING_KEY:-development-only-signing-key-change-me-please-32}
+      Frontend__BaseUrl: ${FRONTEND_BASE_URL:-http://localhost:4200}
+    ports:
+      - "8080:8080"
+
+volumes:
+  mssql-data:
+  qdrant-data:
