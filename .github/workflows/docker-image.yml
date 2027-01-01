@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    name: Build the API image
+    name: Build the image and run it with its stack
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,12 +21,32 @@ jobs:
           load: true
           tags: pharmalink-api:ci
 
-      - name: Start the container and check it serves
+      - name: Start the API with SQL Server, Redis and Qdrant
         run: |
-          docker run -d --name pharmalink -p 8080:8080 \
-            -e ConnectionStrings__DefaultConnection="Server=127.0.0.1,1433;Database=PharmaLink;User Id=sa;Password=not-used-here;TrustServerCertificate=True" \
-            -e ConnectionStrings__Redis="127.0.0.1:6379" \
-            -e Jwt__SigningKey="ci-only-signing-key-that-is-long-enough-32" \
-            pharmalink-api:ci || true
-          docker logs pharmalink | tail -40
-          docker rm -f pharmalink
+          cp .env.example .env
+          docker compose up -d --no-build api db redis qdrant || docker compose up -d db redis qdrant api
+          docker compose ps
+
+      - name: Wait for the API and check it serves
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:8080/health; then
+              echo "health ok after ${i}0s"
+              break
+            fi
+            sleep 10
+          done
+          echo "--- /health"
+          curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/health
+          echo "--- /swagger/index.html"
+          curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/swagger/index.html
+          echo "--- / (redirect)"
+          curl -sS -o /dev/null -w '%{http_code} -> %{redirect_url}\n' http://localhost:8080/
+
+      - name: Container logs
+        if: always()
+        run: docker compose logs --tail 80
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
