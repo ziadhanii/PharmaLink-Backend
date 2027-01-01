@@ -1,0 +1,5 @@
+IF DB_ID(N'PharmaLink') IS NULL
+BEGIN
+    CREATE DATABASE PharmaLink;
+END
+GO

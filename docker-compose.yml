@@ -38,10 +38,17 @@ services:
         condition: service_healthy
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-PharmaLink!2026}
-    entrypoint: >
-      /bin/bash -c 'until /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; do echo waiting for sql server; sleep 3; done;
-      /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "$$MSSQL_SA_PASSWORD" -Q "IF DB_ID(''PharmaLink'') IS NULL CREATE DATABASE PharmaLink";
-      echo database ready'
+    volumes:
+      - ./docker:/scripts:ro
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        until /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" >/dev/null 2>&1; do
+          echo "waiting for sql server"; sleep 3;
+        done
+        /opt/mssql-tools/bin/sqlcmd -S db -U sa -P "$$MSSQL_SA_PASSWORD" -i /scripts/db-init.sql
+        echo "database ready"
     restart: "no"
 
   api:
