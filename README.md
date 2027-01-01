@@ -19,6 +19,8 @@
 
 ---
 
+> **Production deployment:** the live API is hosted by the team, and this fork does not carry the FTP credentials for it. The `Production Deployment` workflow therefore skips its deploy steps here and only builds; the Docker workflow is the one that runs end to end.
+
 ## 📖 Introduction
 
 Developed as an ambitious graduation project at the Information Technology Institute (ITI), PharmaLink far exceeds the scope of standard e-commerce applications. It is engineered as a **full-scale digital healthcare ecosystem** that seamlessly interconnects every stakeholder in the medical supply chain.

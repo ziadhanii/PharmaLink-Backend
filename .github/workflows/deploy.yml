@@ -14,15 +14,30 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      # The FTP credentials belong to the team's host and are not in this fork,
+      # so every step below skips when they are absent instead of failing the run.
+      - name: Check deploy credentials
+        id: check
+        shell: bash
+        run: |
+          if [ -n "${{ secrets.FTP_SERVER }}" ] && [ -n "${{ secrets.FTP_USERNAME }}" ] && [ -n "${{ secrets.FTP_PASSWORD }}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "No FTP credentials in this repository - skipping the deploy steps."
+          fi
       - name: Checkout Code
+        if: steps.check.outputs.ready == 'true'
         uses: actions/checkout@v4
 
       - name: Setup .NET 10
+        if: steps.check.outputs.ready == 'true'
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
 
       - name: Cache NuGet Packages
+        if: steps.check.outputs.ready == 'true'
         uses: actions/cache@v4
         with:
           path: ~\.nuget\packages
@@ -31,6 +46,7 @@ jobs:
             ${{ runner.os }}-nuget-
 
       - name: Locate Solution File
+        if: steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
@@ -48,12 +64,15 @@ jobs:
           "SOLUTION_FILE=$($solution.Name)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Restore Dependencies
+        if: steps.check.outputs.ready == 'true'
         run: dotnet restore ${{ env.SOLUTION_FILE }}
 
       - name: Build Solution
+        if: steps.check.outputs.ready == 'true'
         run: dotnet build ${{ env.SOLUTION_FILE }} --configuration Release --no-restore
 
       - name: Generate Production appsettings.json
+        if: steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
@@ -65,6 +84,7 @@ jobs:
           )
 
       - name: Publish API
+        if: steps.check.outputs.ready == 'true'
         run: >
           dotnet publish API/API.csproj
           --configuration Release
@@ -72,6 +92,7 @@ jobs:
           --no-build
 
       - name: Copy appsettings to publish
+        if: steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
@@ -82,12 +103,14 @@ jobs:
             -Force
 
       - name: Upload Build Artifact
+        if: steps.check.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: published-app
           path: publish\
 
       - name: Take App Offline (release DLL lock)
+        if: steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
@@ -113,6 +136,7 @@ jobs:
           Start-Sleep -Seconds 10
 
       - name: Deploy via FTP
+        if: steps.check.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.4
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -123,7 +147,7 @@ jobs:
           dangerous-clean-slate: false
 
       - name: Bring App Back Online
-        if: always()
+        if: always() && steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
@@ -144,6 +168,7 @@ jobs:
               Write-Host "Warning: could not delete app_offline.htm - $_"
           }
       - name: Health Check
+        if: steps.check.outputs.ready == 'true'
         shell: powershell
         run: |
           $ErrorActionPreference = "Stop"
